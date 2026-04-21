@@ -34,18 +34,22 @@ class _UserManagementScreenState extends ConsumerState<UserManagementScreen> {
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('User Management', style: AppTextStyles.h2),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Restaurant admins and platform accounts. Kitchen staff are added under each restaurant’s Settings → Staff.',
-                      style: AppTextStyles.bodyMedium,
-                    ),
-                  ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('User Management', style: AppTextStyles.h2),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Restaurant admins and platform accounts. Kitchen staff are added under each restaurant’s Settings → Staff.',
+                        style: AppTextStyles.bodyMedium,
+                      ),
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 16),
                 ElevatedButton.icon(
                   onPressed: () => _showAddUserDialog(context),
                   icon: const Icon(Icons.person_add_alt_1, size: 20),

@@ -14,6 +14,7 @@ class SuperAdminDashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final statsAsync = ref.watch(superAdminStatsProvider);
+    final isMobile = MediaQuery.of(context).size.width < 800;
 
     return SuperAdminLayout(
       currentPath: '/super-admin/dashboard',
@@ -57,68 +58,116 @@ class SuperAdminDashboardScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 32),
                 
-                // Stats Row
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildStatCard(
-                        context,
-                        'Total Restaurants', 
-                        stats['totalRestaurants']?.toString() ?? '0', 
-                        Icons.business, 
-                        AppColors.info,
-                        () => context.go('/super-admin/restaurants'),
-                      ),
+                // Stats Section
+                isMobile 
+                  ? Column(
+                      children: [
+                        _buildStatCard(
+                          context,
+                          'Total Restaurants', 
+                          stats['totalRestaurants']?.toString() ?? '0', 
+                          Icons.business, 
+                          AppColors.info,
+                          () => context.go('/super-admin/restaurants'),
+                        ),
+                        const SizedBox(height: 16),
+                        _buildStatCard(
+                          context,
+                          'Active Restaurants', 
+                          stats['activeRestaurants']?.toString() ?? '0', 
+                          Icons.check_circle_outline, 
+                          AppColors.success,
+                          () => context.go('/super-admin/restaurants'),
+                        ),
+                        const SizedBox(height: 16),
+                        _buildStatCard(
+                          context,
+                          'Monthly Revenue', 
+                          '₹${stats['totalRevenue']?.toStringAsFixed(0) ?? '0'}', 
+                          Icons.payments_outlined, 
+                          AppColors.platformAccent,
+                          () => context.go('/super-admin/analytics'),
+                        ),
+                      ],
+                    )
+                  : Row(
+                      children: [
+                        Expanded(
+                          child: _buildStatCard(
+                            context,
+                            'Total Restaurants', 
+                            stats['totalRestaurants']?.toString() ?? '0', 
+                            Icons.business, 
+                            AppColors.info,
+                            () => context.go('/super-admin/restaurants'),
+                          ),
+                        ),
+                        const SizedBox(width: 24),
+                        Expanded(
+                          child: _buildStatCard(
+                            context,
+                            'Active Restaurants', 
+                            stats['activeRestaurants']?.toString() ?? '0', 
+                            Icons.check_circle_outline, 
+                            AppColors.success,
+                            () => context.go('/super-admin/restaurants'),
+                          ),
+                        ),
+                        const SizedBox(width: 24),
+                        Expanded(
+                          child: _buildStatCard(
+                            context,
+                            'Monthly Revenue', 
+                            '₹${stats['totalRevenue']?.toStringAsFixed(0) ?? '0'}', 
+                            Icons.payments_outlined, 
+                            AppColors.platformAccent,
+                            () => context.go('/super-admin/analytics'),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 24),
-                    Expanded(
-                      child: _buildStatCard(
-                        context,
-                        'Active Restaurants', 
-                        stats['activeRestaurants']?.toString() ?? '0', 
-                        Icons.check_circle_outline, 
-                        AppColors.success,
-                        () => context.go('/super-admin/restaurants'),
-                      ),
-                    ),
-                    const SizedBox(width: 24),
-                    Expanded(
-                      child: _buildStatCard(
-                        context,
-                        'Monthly Revenue', 
-                        '₹${stats['totalRevenue']?.toStringAsFixed(0) ?? '0'}', 
-                        Icons.payments_outlined, 
-                        AppColors.platformAccent,
-                        () => context.go('/super-admin/analytics'),
-                      ),
-                    ),
-                  ],
-                ),
                 const SizedBox(height: 32),
                 
-                // Charts Row
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: _buildChartContainer(
-                        title: 'Platform Revenue',
-                        subtitle: 'Monthly revenue growth (Last 6 Months)',
-                        child: _RevenueBarChart(data: stats['revenueTrend'] ?? []),
-                      ),
+                // Charts Section
+                isMobile
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _buildChartContainer(
+                          title: 'Platform Revenue',
+                          subtitle: 'Monthly revenue growth (Last 6 Months)',
+                          child: _RevenueBarChart(data: stats['revenueTrend'] ?? []),
+                        ),
+                        const SizedBox(height: 24),
+                        _buildChartContainer(
+                          title: 'Orders Trend',
+                          subtitle: 'Volume of orders over time',
+                          child: _OrdersLineChart(data: stats['ordersTrend'] ?? []),
+                        ),
+                      ],
+                    )
+                  : Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: _buildChartContainer(
+                            title: 'Platform Revenue',
+                            subtitle: 'Monthly revenue growth (Last 6 Months)',
+                            child: _RevenueBarChart(data: stats['revenueTrend'] ?? []),
+                          ),
+                        ),
+                        const SizedBox(width: 24),
+                        Expanded(
+                          flex: 2,
+                          child: _buildChartContainer(
+                            title: 'Orders Trend',
+                            subtitle: 'Volume of orders over time',
+                            child: _OrdersLineChart(data: stats['ordersTrend'] ?? []),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 24),
-                    Expanded(
-                      flex: 2,
-                      child: _buildChartContainer(
-                        title: 'Orders Trend',
-                        subtitle: 'Volume of orders over time',
-                        child: _OrdersLineChart(data: stats['ordersTrend'] ?? []),
-                      ),
-                    ),
-                  ],
-                ),
                 const SizedBox(height: 32),
                 
                 // Tables Row
@@ -370,20 +419,23 @@ class _TopRestaurantsTable extends StatelessWidget {
       width: double.infinity,
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: AppColors.divider),
-        child: DataTable(
-          headingRowColor: WidgetStateProperty.all(AppColors.platformBackground.withOpacity(0.5)),
-          columns: [
-            DataColumn(label: Text('Restaurant', style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.bold))),
-            DataColumn(label: Text('Orders', style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.bold))),
-            DataColumn(label: Text('Revenue', style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.bold))),
-          ],
-          rows: restaurants.map((r) {
-            return DataRow(cells: [
-              DataCell(Text(r['name'] ?? 'Unknown', style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600))),
-              DataCell(Text(r['orders']?.toString() ?? '0', style: AppTextStyles.bodyMedium)),
-              DataCell(Text('₹${r['revenue'] ?? '0'}', style: AppTextStyles.bodyMedium.copyWith(color: AppColors.success, fontWeight: FontWeight.bold))),
-            ]);
-          }).toList(),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: DataTable(
+            headingRowColor: WidgetStateProperty.all(AppColors.platformBackground.withOpacity(0.5)),
+            columns: [
+              DataColumn(label: Text('Restaurant', style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.bold))),
+              DataColumn(label: Text('Orders', style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.bold))),
+              DataColumn(label: Text('Revenue', style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.bold))),
+            ],
+            rows: restaurants.map((r) {
+              return DataRow(cells: [
+                DataCell(Text(r['name'] ?? 'Unknown', style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600))),
+                DataCell(Text(r['orders']?.toString() ?? '0', style: AppTextStyles.bodyMedium)),
+                DataCell(Text('₹${r['revenue'] ?? '0'}', style: AppTextStyles.bodyMedium.copyWith(color: AppColors.success, fontWeight: FontWeight.bold))),
+              ]);
+            }).toList(),
+          ),
         ),
       ),
     );

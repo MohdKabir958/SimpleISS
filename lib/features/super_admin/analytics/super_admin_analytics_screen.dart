@@ -12,6 +12,7 @@ class SuperAdminAnalyticsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final statsAsync = ref.watch(superAdminStatsProvider);
+    final isMobile = MediaQuery.of(context).size.width < 800;
 
     return SuperAdminLayout(
       currentPath: '/super-admin/analytics',
@@ -25,16 +26,25 @@ class SuperAdminAnalyticsScreen extends ConsumerWidget {
               const SizedBox(height: 4),
               Text('In-depth performance metrics and platform growth analysis', style: AppTextStyles.bodyMedium),
               const SizedBox(height: 32),
-              _buildMetricSummary(stats),
+              _buildMetricSummary(stats, isMobile),
               const SizedBox(height: 32),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(flex: 2, child: _buildRevenueChart(stats['revenueTrend'] ?? [])),
-                  const SizedBox(width: 24),
-                  Expanded(flex: 1, child: _buildOrderDistribution(stats)),
-                ],
-              ),
+              isMobile
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _buildRevenueChart(stats['revenueTrend'] ?? []),
+                        const SizedBox(height: 24),
+                        _buildOrderDistribution(stats),
+                      ],
+                    )
+                  : Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(flex: 2, child: _buildRevenueChart(stats['revenueTrend'] ?? [])),
+                        const SizedBox(width: 24),
+                        Expanded(flex: 1, child: _buildOrderDistribution(stats)),
+                      ],
+                    ),
               const SizedBox(height: 32),
               _buildPerformanceTable(stats['topPerformingRestaurants'] ?? []),
             ],
@@ -46,58 +56,70 @@ class SuperAdminAnalyticsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildMetricSummary(Map<String, dynamic> stats) {
+  Widget _buildMetricSummary(Map<String, dynamic> stats, bool isMobile) {
     final totalRevenue = (stats['totalRevenue'] as num?)?.toDouble() ?? 0.0;
     final totalOrders = (stats['totalOrders'] as int?) ?? 0;
     final avgOrder = totalOrders > 0 ? totalRevenue / totalOrders : 0.0;
+    if (isMobile) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildMetricCard('Total Revenue', '₹${totalRevenue.toStringAsFixed(0)}', '', true, isMobile),
+          const SizedBox(height: 16),
+          _buildMetricCard('Total Orders', '$totalOrders', '', true, isMobile),
+          const SizedBox(height: 16),
+          _buildMetricCard('Avg. Order', '₹${avgOrder.toStringAsFixed(0)}', '', true, isMobile),
+          const SizedBox(height: 16),
+          _buildMetricCard('Active Restaurants', '${stats['activeRestaurants'] ?? stats['totalRestaurants'] ?? 0}', '', true, isMobile),
+        ],
+      );
+    }
     return Row(
       children: [
-        _buildMetricCard('Total Revenue', '₹${totalRevenue.toStringAsFixed(0)}', '', true),
+        _buildMetricCard('Total Revenue', '₹${totalRevenue.toStringAsFixed(0)}', '', true, isMobile),
         const SizedBox(width: 20),
-        _buildMetricCard('Total Orders', '$totalOrders', '', true),
+        _buildMetricCard('Total Orders', '$totalOrders', '', true, isMobile),
         const SizedBox(width: 20),
-        _buildMetricCard('Avg. Order', '₹${avgOrder.toStringAsFixed(0)}', '', true),
+        _buildMetricCard('Avg. Order', '₹${avgOrder.toStringAsFixed(0)}', '', true, isMobile),
         const SizedBox(width: 20),
-        _buildMetricCard('Active Restaurants', '${stats['activeRestaurants'] ?? stats['totalRestaurants'] ?? 0}', '', true),
+        _buildMetricCard('Active Restaurants', '${stats['activeRestaurants'] ?? stats['totalRestaurants'] ?? 0}', '', true, isMobile),
       ],
     );
   }
 
-  Widget _buildMetricCard(String label, String value, String growth, bool isPositive) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: const [BoxShadow(color: AppColors.platformCardShadow, blurRadius: 10, offset: Offset(0, 4))],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: AppTextStyles.bodySmall.copyWith(color: AppColors.platformTextSecondary)),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(value, style: AppTextStyles.h2),
-                if (growth.isNotEmpty)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: (isPositive ? Colors.green : Colors.red).withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(growth, style: TextStyle(color: isPositive ? Colors.green[700] : Colors.red[700], fontSize: 12, fontWeight: FontWeight.bold)),
+  Widget _buildMetricCard(String label, String value, String growth, bool isPositive, bool isMobile) {
+    final card = Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [BoxShadow(color: AppColors.platformCardShadow, blurRadius: 10, offset: Offset(0, 4))],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: AppTextStyles.bodySmall.copyWith(color: AppColors.platformTextSecondary)),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(value, style: AppTextStyles.h2),
+              if (growth.isNotEmpty)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: (isPositive ? Colors.green : Colors.red).withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8),
                   ),
-              ],
-            ),
-          ],
-        ),
+                  child: Text(growth, style: TextStyle(color: isPositive ? Colors.green[700] : Colors.red[700], fontSize: 12, fontWeight: FontWeight.bold)),
+                ),
+            ],
+          ),
+        ],
       ),
     );
+    return isMobile ? card : Expanded(child: card);
   }
-
   Widget _buildRevenueChart(List<dynamic> trend) {
     return Container(
       padding: const EdgeInsets.all(24),
@@ -215,24 +237,27 @@ class SuperAdminAnalyticsScreen extends ConsumerWidget {
           const SizedBox(height: 24),
           SizedBox(
             width: double.infinity,
-            child: DataTable(
-              columns: [
-                DataColumn(label: Text('Restaurant', style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.bold))),
-                DataColumn(label: Text('Revenue', style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.bold))),
-                DataColumn(label: Text('Orders', style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.bold))),
-                DataColumn(label: Text('Growth', style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.bold))),
-              ],
-              rows: restaurants.map((r) {
-                final revenue = (r['revenue'] as num?)?.toDouble() ?? 0.0;
-                final orders = r['orders'] ?? 0;
-                final growth = r['growth'];
-                return DataRow(cells: [
-                  DataCell(Text(r['name'] ?? '-', style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600))),
-                  DataCell(Text('₹${revenue.toStringAsFixed(0)}', style: AppTextStyles.bodyMedium)),
-                  DataCell(Text('$orders', style: AppTextStyles.bodyMedium)),
-                  DataCell(growth != null ? Text('+$growth%', style: const TextStyle(color: Colors.green, fontWeight: FontWeight.bold)) : Text('—', style: AppTextStyles.bodySmall)),
-                ]);
-              }).toList(),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: DataTable(
+                columns: [
+                  DataColumn(label: Text('Restaurant', style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.bold))),
+                  DataColumn(label: Text('Revenue', style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.bold))),
+                  DataColumn(label: Text('Orders', style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.bold))),
+                  DataColumn(label: Text('Growth', style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.bold))),
+                ],
+                rows: restaurants.map((r) {
+                  final revenue = (r['revenue'] as num?)?.toDouble() ?? 0.0;
+                  final orders = r['orders'] ?? 0;
+                  final growth = r['growth'];
+                  return DataRow(cells: [
+                    DataCell(Text(r['name'] ?? '-', style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600))),
+                    DataCell(Text('₹${revenue.toStringAsFixed(0)}', style: AppTextStyles.bodyMedium)),
+                    DataCell(Text('$orders', style: AppTextStyles.bodyMedium)),
+                    DataCell(growth != null ? Text('+$growth%', style: const TextStyle(color: Colors.green, fontWeight: FontWeight.bold)) : Text('—', style: AppTextStyles.bodySmall)),
+                  ]);
+                }).toList(),
+              ),
             ),
           ),
         ],

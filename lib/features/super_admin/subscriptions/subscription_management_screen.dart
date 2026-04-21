@@ -27,15 +27,19 @@ class _SubscriptionManagementScreenState extends ConsumerState<SubscriptionManag
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Subscriptions', style: AppTextStyles.h2),
-                    const SizedBox(height: 4),
-                    Text('Manage platform revenue and restaurant plans', style: AppTextStyles.bodyMedium),
-                  ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Subscriptions', style: AppTextStyles.h2),
+                      const SizedBox(height: 4),
+                      Text('Manage platform revenue and restaurant plans', style: AppTextStyles.bodyMedium),
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 16),
                 _buildSummaryStats(),
               ],
             ),

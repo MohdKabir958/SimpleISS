@@ -17,24 +17,37 @@ class SuperAdminLayout extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isMobile = MediaQuery.of(context).size.width < 800;
+
     return Scaffold(
       backgroundColor: AppColors.platformBackground,
-      body: Row(
-        children: [
-          _Sidebar(currentPath: currentPath),
-          Expanded(
-            child: Column(
+      drawer: isMobile ? _Sidebar(currentPath: currentPath) : null,
+      body: isMobile
+          ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _TopBar(ref: ref),
+                _TopBar(ref: ref, isMobile: true),
                 Expanded(
                   child: ClipRect(child: child),
                 ),
               ],
+            )
+          : Row(
+              children: [
+                _Sidebar(currentPath: currentPath),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _TopBar(ref: ref, isMobile: false),
+                      Expanded(
+                        child: ClipRect(child: child),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -182,7 +195,8 @@ class _SidebarItem extends StatelessWidget {
 
 class _TopBar extends StatelessWidget {
   final WidgetRef ref;
-  const _TopBar({required this.ref});
+  final bool isMobile;
+  const _TopBar({required this.ref, this.isMobile = false});
 
   Future<void> _handleLogout(BuildContext context) async {
     final confirmed = await showDialog<bool>(
@@ -220,7 +234,16 @@ class _TopBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Expanded(
+          if (isMobile)
+            Padding(
+              padding: const EdgeInsets.only(right: 16.0),
+              child: IconButton(
+                icon: const Icon(Icons.menu, color: AppColors.platformTextSecondary),
+                onPressed: () => Scaffold.of(context).openDrawer(),
+              ),
+            ),
+          if (isMobile) const Spacer()
+          else Expanded(
             child: TextField(
               decoration: InputDecoration(
                 hintText: 'Search...',
@@ -240,7 +263,12 @@ class _TopBar extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 24),
+          if (!isMobile) const SizedBox(width: 24),
+          if (isMobile)
+            IconButton(
+              icon: const Icon(Icons.search, color: AppColors.platformTextSecondary),
+              onPressed: () {},
+            ),
           IconButton(
             icon: const Badge(
               child: Icon(Icons.notifications_none, color: AppColors.platformTextSecondary),

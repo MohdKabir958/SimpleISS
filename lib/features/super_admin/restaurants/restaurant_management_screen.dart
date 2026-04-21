@@ -31,15 +31,19 @@ class _RestaurantManagementScreenState extends ConsumerState<RestaurantManagemen
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start, // Align to top when text wraps
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Restaurants', style: AppTextStyles.h2),
-                    const SizedBox(height: 4),
-                    Text('Manage and monitor all restaurants on the platform', style: AppTextStyles.bodyMedium),
-                  ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Restaurants', style: AppTextStyles.h2),
+                      const SizedBox(height: 4),
+                      Text('Manage and monitor all restaurants on the platform', style: AppTextStyles.bodyMedium),
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 16),
                 ElevatedButton.icon(
                   onPressed: () => _showAddRestaurantDialog(context),
                   icon: const Icon(Icons.add, size: 20),

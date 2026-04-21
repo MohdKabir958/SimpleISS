@@ -52,11 +52,29 @@ class KitchenDashboardScreen extends ConsumerWidget {
       return const Center(child: Text('No active orders.'));
     }
 
+    final screenWidth = MediaQuery.of(context).size.width;
+    int crossAxisCount = 1;
+    double childAspectRatio = 1.0;
+
+    if (screenWidth > 1200) {
+      crossAxisCount = 4;
+      childAspectRatio = 0.8;
+    } else if (screenWidth > 800) {
+      crossAxisCount = 3;
+      childAspectRatio = 0.75;
+    } else if (screenWidth > 600) {
+      crossAxisCount = 2;
+      childAspectRatio = 0.85;
+    } else {
+      crossAxisCount = 1;
+      childAspectRatio = 1.2; // Taller cards on mobile avoid extreme height crunching
+    }
+
     return GridView.builder(
       padding: const EdgeInsets.all(16),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        childAspectRatio: 0.8,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: crossAxisCount,
+        childAspectRatio: childAspectRatio,
         crossAxisSpacing: 16,
         mainAxisSpacing: 16,
       ),
